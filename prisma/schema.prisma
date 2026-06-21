@@ -1,0 +1,101 @@
+// LooseEnds — structured store (source of truth for People, Tabs, Entries).
+// HydraDB holds the memory mirror; this holds deterministic records + CRUD.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TabKind {
+  silence
+  conflict
+  apology
+  drift
+  decision
+  connect
+}
+
+enum TabGoal {
+  reconnect
+  apologize
+  decide
+  let_go
+  follow_up
+}
+
+enum TabStatus {
+  open
+  closed
+  released
+}
+
+enum EntrySource {
+  manual
+  voice
+  tab_outcome
+}
+
+model Person {
+  id                 String   @id @default(cuid())
+  name               String
+  relationshipToUser String
+  summary            String   @default("")
+  commsStyle         String   @default("")
+  notes              String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  tabs               Tab[]
+}
+
+model Tab {
+  id          String    @id @default(cuid())
+  person      Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  personId    String
+  title       String
+  description String    @default("")
+  kind        TabKind
+  goal        TabGoal
+  status      TabStatus @default(open)
+  openedAt    DateTime  @default(now())
+  closedAt    DateTime?
+  outcomeNote String?
+}
+
+model Entry {
+  id        String      @id @default(cuid())
+  body      String
+  personIds String[]
+  source    EntrySource @default(manual)
+  createdAt DateTime    @default(now())
+}
+
+// One autosaved recording per day ("details about today"). The connection
+// recorder debounces the live transcript into here as a draft; generating splits
+// it into the people Maya met. Upserted by `date`.
+model RecordingDraft {
+  id         String   @id @default(cuid())
+  date       String   @unique // YYYY-MM-DD
+  transcript String   @default("")
+  status     String   @default("draft") // draft | processed
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// Append-only log of what the agent did: interpreting a thought into a tab,
+// deliberating a Committee, closing a tab. Powers the Activity history view —
+// transparency into the agent's reasoning, with provenance (what it recalled).
+model AgentEvent {
+  id         String   @id @default(cuid())
+  kind       String // "intake" | "deliberation" | "tab_closed"
+  summary    String
+  tabId      String?
+  personName String?
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

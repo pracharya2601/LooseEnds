@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LooseEnds — Why it matters</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f6f1e8;
+        --paper: #fcfaf5;
+        --ink: #2b2722;
+        --ink-soft: #5c554c;
+        --sage: #6f8a6a;
+        --clay: #b5704a;
+        --line: #e5ddce;
+        --maxw: 980px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: var(--cream);
+        color: var(--ink);
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ---- deck ---- */
+      .deck {
+        position: fixed;
+        inset: 0;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7vh 8vw;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(14px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease,
+          visibility 0.7s;
+        pointer-events: none;
+      }
+      .slide.active {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        pointer-events: auto;
+      }
+      .inner {
+        width: 100%;
+        max-width: var(--maxw);
+      }
+
+      .eyebrow {
+        font-size: 0.72rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--clay);
+        margin-bottom: 1.6rem;
+        font-weight: 500;
+      }
+      h1 {
+        font-family: "Fraunces", serif;
+        font-weight: 500;
+        font-size: clamp(2.4rem, 5.6vw, 4.6rem);
+        line-height: 1.04;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+      h2 {
+        font-family: "Fraunces", serif;
+        font-weight: 500;
+        font-size: clamp(2rem, 4.4vw, 3.4rem);
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        margin-bottom: 1.6rem;
+      }
+      .lede {
+        font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+        line-height: 1.65;
+        color: var(--ink-soft);
+        max-width: 46ch;
+        margin-top: 1.5rem;
+      }
+      .quote {
+        font-family: "Fraunces", serif;
+        font-style: italic;
+        font-weight: 400;
+        color: var(--sage);
+      }
+
+      /* point rows */
+      .rows {
+        margin-top: 0.4rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+        max-width: 60ch;
+      }
+      .row {
+        display: flex;
+        gap: 1.1rem;
+        align-items: flex-start;
+      }
+      .dot {
+        flex: 0 0 auto;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--sage);
+        margin-top: 0.55rem;
+      }
+      .row.clay .dot {
+        background: var(--clay);
+      }
+      .row h3 {
+        font-family: "Inter";
+        font-weight: 500;
+        font-size: 1.12rem;
+        color: var(--ink);
+        margin-bottom: 0.25rem;
+      }
+      .row p {
+        font-size: 1rem;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        max-width: 50ch;
+      }
+
+      /* memory-moment card */
+      .card {
+        margin-top: 2rem;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 1.9rem 2.1rem;
+        max-width: 40rem;
+        box-shadow:
+          0 1px 0 rgba(43, 39, 34, 0.02),
+          0 18px 40px -28px rgba(43, 39, 34, 0.25);
+      }
+      .card .cite {
+        font-family: "Fraunces", serif;
+        font-size: 1.45rem;
+        line-height: 1.4;
+        color: var(--ink);
+      }
+      .card .src {
+        margin-top: 1rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--clay);
+      }
+
+      .closing h2 {
+        max-width: 20ch;
+      }
+
+      /* ---- chrome ---- */
+      .chrome {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 26px;
+        z-index: 20;
+        pointer-events: none;
+      }
+      .brand {
+        font-family: "Fraunces", serif;
+        font-size: 0.95rem;
+        color: var(--ink);
+        letter-spacing: 0.01em;
+      }
+      .brand span {
+        color: var(--clay);
+      }
+      .dots {
+        display: flex;
+        gap: 9px;
+        pointer-events: auto;
+      }
+      .nav-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--line);
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        transition:
+          background 0.3s,
+          transform 0.3s;
+      }
+      .nav-dot.on {
+        background: var(--sage);
+        transform: scale(1.25);
+      }
+      .count {
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* progress bar */
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 2px;
+        background: var(--clay);
+        width: 0;
+        transition: width 0.6s ease;
+        z-index: 30;
+      }
+
+      /* presenter notes */
+      .notes {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        background: rgba(28, 25, 21, 0.97);
+        color: #ede6da;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 22px 30px 26px;
+        max-height: 42vh;
+        overflow: auto;
+        transform: translateY(100%);
+        transition: transform 0.4s ease;
+        font-size: 0.98rem;
+        line-height: 1.6;
+      }
+      .notes.show {
+        transform: none;
+      }
+      .notes .nlabel {
+        font-size: 0.7rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #c58a63;
+        margin-bottom: 0.7rem;
+      }
+      .notes p {
+        max-width: 80ch;
+        color: #d9d1c4;
+      }
+      .hint {
+        position: fixed;
+        top: 16px;
+        right: 20px;
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+        z-index: 20;
+        letter-spacing: 0.04em;
+      }
+      .hint b {
+        color: var(--ink);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="progress"></div>
+    <div class="hint">arrows to move · <b>N</b> presenter notes</div>
+
+    <div class="deck" id="deck">
+      <!-- 1 -->
+      <section class="slide active">
+        <div class="inner">
+          <div class="eyebrow">LooseEnds</div>
+          <h1>The things left unsaid<br />don't go away.</h1>
+          <p class="lede">
+            They wait — quietly — in the back of the mind. LooseEnds is a calm
+            place to close the relational tabs we carry.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="eyebrow">The problem</div>
+          <h2>We all keep open loops.</h2>
+          <div class="rows">
+            <div class="row">
+              <span class="dot"></span>
+              <div>
+                <h3>The unsaid thing</h3>
+                <p>
+                  A thank-you, an apology, a question we never asked someone who
+                  mattered.
+                </p>
+              </div>
+            </div>
+            <div class="row">
+              <span class="dot"></span>
+              <div>
+                <h3>The drift</h3>
+                <p>
+                  People we meant to stay close to, slowly becoming people we
+                  used to know.
+                </p>
+              </div>
+            </div>
+            <div class="row">
+              <span class="dot"></span>
+              <div>
+                <h3>The new connection that fades</h3>
+                <p>
+                  Someone we just met, a good conversation — and no follow-up.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="eyebrow">Why it matters</div>
+          <h2>An open loop is a quiet tax.</h2>
+          <p class="lede">
+            The mind refuses to let go of unfinished things. Each loose end
+            takes a small, constant cut of our attention — and left long enough,
+            a small loop becomes a real regret.
+          </p>
+          <p class="lede">
+            <span class="quote">This isn't pathology. It's maintenance —</span>
+            the everyday upkeep of being close to people.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="eyebrow">What makes it different</div>
+          <h2>Being met by your own words.</h2>
+          <p class="lede">
+            LooseEnds remembers what you wrote. When it helps you find the next
+            move, it grounds the advice in your real, dated history — not
+            generic platitudes.
+          </p>
+          <div class="card">
+            <div class="cite">
+              “On May 30th you wrote that Jamie felt far away. You didn't drift
+              — you got busy.”
+            </div>
+            <div class="src">
+              A voice from the Committee · cited from memory
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="slide closing">
+        <div class="inner">
+          <div class="eyebrow">Why it's important</div>
+          <h2>
+            It clears the relational backlog<br />so the deeper work is free.
+          </h2>
+          <p class="lede">
+            Therapy is for the deep patterns. LooseEnds handles the everyday
+            loose ends — the unsaid, the drifting, the almost-forgotten — so
+            they stop weighing on you. Calm, never gamified. Every closed tab is
+            an exhale.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- presenter notes -->
+    <div class="notes" id="notes">
+      <div class="nlabel">Presenter notes</div>
+      <p id="notesBody"></p>
+    </div>
+
+    <div class="chrome">
+      <div class="brand">Loose<span>Ends</span></div>
+      <div class="dots" id="dots"></div>
+      <div class="count">
+        <span id="cur">1</span> / <span id="total">5</span>
+      </div>
+    </div>
+
+    <script>
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const dotsWrap = document.getElementById("dots");
+      const progress = document.getElementById("progress");
+      const cur = document.getElementById("cur");
+      const notes = document.getElementById("notes");
+      const notesBody = document.getElementById("notesBody");
+      document.getElementById("total").textContent = slides.length;
+
+      const NOTES = [
+        "Open warmly, slow down. Frame: everyone in this room is carrying a few of these right now. We're not here to sell software — we're naming a feeling. Pause after the title before moving on.",
+        "Make it concrete and personal. Pick ONE example and let it land — the friend you keep meaning to text. These aren't dramatic; that's the point. They're small, common, and constant. Note the third bullet ties to our 'just met someone' connect flow.",
+        "This is the 'why important' beat. Name the Zeigarnik effect in plain terms — the brain keeps unfinished tabs open. The key reframe: this is maintenance, not therapy. Don't claim we replace mental health care; say we reduce the background noise so deeper care can focus on what matters.",
+        "This is our differentiator — the memory moment. The card is a real example: a voice citing a dated entry from the user's own history (real retrieval via HydraDB, grounded in Postgres). Emphasize: generic advice is forgettable; being accurately reflected back to yourself is what makes people feel seen.",
+        "Close on the exhale. Restate the boundary clearly (complements therapy, doesn't replace it) — it's honest and it's the safer claim. End on the product feeling: calm, no badges or streaks, every closed tab is a small relief. Then stop talking — let it breathe.",
+      ];
+
+      slides.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.className = "nav-dot" + (i === 0 ? " on" : "");
+        b.addEventListener("click", () => go(i));
+        dotsWrap.appendChild(b);
+      });
+      const navDots = Array.from(dotsWrap.children);
+
+      let idx = 0;
+      function go(n) {
+        idx = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+        navDots.forEach((d, i) => d.classList.toggle("on", i === idx));
+        progress.style.width = ((idx + 1) / slides.length) * 100 + "%";
+        cur.textContent = idx + 1;
+        notesBody.textContent = NOTES[idx];
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " ") {
+          e.preventDefault();
+          go(idx + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          go(idx - 1);
+        } else if (e.key === "Home") {
+          go(0);
+        } else if (e.key === "End") {
+          go(slides.length - 1);
+        } else if (e.key.toLowerCase() === "n") {
+          notes.classList.toggle("show");
+        } else if (e.key === "Escape") {
+          notes.classList.remove("show");
+        }
+      });
+
+      // swipe (touch)
+      let x0 = null;
+      document.addEventListener(
+        "touchstart",
+        (e) => (x0 = e.touches[0].clientX),
+        { passive: true },
+      );
+      document.addEventListener("touchend", (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1));
+        x0 = null;
+      });
+
+      go(0);
+    </script>
+  </body>
+</html>

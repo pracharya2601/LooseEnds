@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------ *
+ * LooseEnds design tokens — calm, warm, "exhale".
+ * No pure white, no pure black. Humanist serif headers + clean sans.
+ * ------------------------------------------------------------------ */
+@theme {
+  /* Surfaces & ink */
+  --color-cream: #f4eee2;
+  --color-cream-deep: #ece4d4;
+  --color-paper: #fcf8f1;
+  --color-ink: #2c2822;
+  --color-ink-soft: #6c6457;
+  --color-ink-faint: #a59c8c;
+  --color-line: #e3dbcb;
+  --color-line-soft: #ece5d8;
+
+  /* Sage (primary / calm) */
+  --color-sage: #69795f;
+  --color-sage-deep: #55654c;
+  --color-sage-soft: #8a9a80;
+  --color-sage-tint: #e7ece0;
+
+  /* Clay (warm accent) */
+  --color-clay: #b67f5b;
+  --color-clay-soft: #c99c7e;
+  --color-clay-tint: #efe0d2;
+
+  /* Tab-kind tints — faint card colors reflecting tone */
+  --color-silence: #e6e9ea;
+  --color-silence-ink: #586870;
+  --color-conflict: #f0ddcd;
+  --color-conflict-ink: #97613d;
+  --color-apology: #eed8d8;
+  --color-apology-ink: #9a5a5a;
+  --color-drift: #e3ebdf;
+  --color-drift-ink: #57704c;
+  --color-decision: #efe5cd;
+  --color-decision-ink: #897130;
+  --color-connect: #d6e6e3;
+  --color-connect-ink: #41746b;
+
+  /* Type */
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-xl: 1.1rem;
+  --radius-2xl: 1.4rem;
+
+  /* Soft, layered, low-contrast shadows */
+  --shadow-soft: 0 1px 2px rgba(44, 40, 34, 0.04), 0 8px 24px -12px rgba(44, 40, 34, 0.12);
+  --shadow-lift: 0 2px 4px rgba(44, 40, 34, 0.05), 0 18px 40px -18px rgba(44, 40, 34, 0.22);
+
+  /* Motion */
+  --ease-exhale: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --animate-rise: rise 0.7s var(--ease-exhale) both;
+  --animate-fade: fade 0.9s ease both;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-cream);
+  /* soft warmth pooling at the top */
+  background-image: radial-gradient(
+    120% 80% at 50% -10%,
+    rgba(138, 154, 128, 0.1),
+    transparent 60%
+  );
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "kern", "liga", "calt";
+}
+
+/* Headings lean on the serif by default */
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.012em;
+}
+
+::selection {
+  background: var(--color-sage-tint);
+  color: var(--color-ink);
+}
+
+/* Gentle, consistent focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-sage-soft);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }

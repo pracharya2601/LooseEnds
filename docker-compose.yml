@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: looseends-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: looseends
+      POSTGRES_PASSWORD: looseends
+      POSTGRES_DB: looseends
+    ports:
+      - "5433:5432"
+    volumes:
+      - looseends_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U looseends -d looseends"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  looseends_pgdata: {}
